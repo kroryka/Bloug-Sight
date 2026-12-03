@@ -9,13 +9,47 @@
     {% endblock morehead%}
 </head>
 <body>
-    <h1>The Blaug Sight</h1>
+
+
+    <div class="container">
+        {# Display error messages (if any) #}
+        {% if error %}
+        <p class="error">{{error}}</p>
+        {% endif %}
+
+        {# Display flashed messages #}
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% include 'components/toasts.html' %}
+            {% endif %}
+        {% endwith %}
+
+
+    </div>
+    <main>
+        <div class="container">
+        {% block content %}{% endblock %}
+        </div>
+    </main>
     
-    {% block content%}
-    {%endblock content%}
-    
 
-
-
+    <ul>
+        <li>
+            <a href="{{url_for('home')}}">
+                <p>
+                    home
+                </p>
+            </a>
+        </li>
+        <li>
+            <a href="{{url_for('ProfileMaker')}}">
+                <p>
+                    Make a new profile (user)
+                </p>
+            </a>
+        </li>
+        
+        
+    </ul>
 </body>
 </html>

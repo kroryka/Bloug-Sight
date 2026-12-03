@@ -29,7 +29,7 @@ def home():
     return render_template('Homepage.html')
 
 @app.route("/newuser", methods=['GET', 'POST'])
-def NewUser(): 
+def ProfileMaker(): 
 
     if request.method == 'POST':
         try: 
