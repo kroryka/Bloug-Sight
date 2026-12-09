@@ -1,8 +1,26 @@
-{% extends "base.html" %} 
+{% extends "base.html" %}
 {%block content%}
-
 
 <h2>Homepage</h2>
 
+{% for p in posts %}
+<article>
+    <p>{{ p.PostTXT }}</p>
+
+    <p>
+        by
+        {% for a in p.Authors %}
+            {{ a.User.UserNM }}
+            {% if loop.revindex > 2 %}
+                ,
+            {% elif loop.revindex == 2 %}
+                and
+            {% endif %}
+        {% endfor %}
+    </p>
+</article>
+{% else %}
+<p><em>No posts yet</em></p>
+{% endfor %}
 
 {% endblock %}

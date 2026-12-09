@@ -9,5 +9,16 @@ class User(db.Model):
     UserPWD = db.Column(db.String, nullable=False) #password
     UserEML = db.Column (db.String,  unique=True, nullable=False) #email
     UserCLR= db.Column (db.String)
+    Authors = db.relationship('Authors', backref='User', lazy=True)
 
 
+
+class Post(db.Model):
+    PostID = db.Column(db.Integer, primary_key = True) 
+    PostTXT = db.Column(db.String, nullable=False)
+    Authors = db.relationship('Authors', backref='Post', lazy=True)
+
+class Authors(db.Model): 
+    AuthorsID = db.Column(db.Integer, primary_key = True) 
+    PostID = db.Column(db.Integer, db.ForeignKey('post.PostID'), nullable=False) 
+    UserID = db.Column(db.Integer, db.ForeignKey('user.UserID'))

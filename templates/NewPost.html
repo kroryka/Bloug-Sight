@@ -4,13 +4,9 @@
 
 <form method="POST" Id="NewPost">
 <div>
-    <label for="Username">Username or email</label>
-    <input type="text" id="Username" name="Username" required />
+    <label for="PostTXT">Post:</label>
+    <textarea id="PostTXT" name="PostTXT" rows="6" required></textarea>
 </div>
-<div>
-    <label for="Password">Password:</label>
-    <input type="text" id="Password" name="Password" required />
-</div>
-<button type="submit">Login</button>
+<button type="submit">Post</button>
 </form>
 {% endblock %}

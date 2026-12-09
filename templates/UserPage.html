@@ -1,12 +1,37 @@
 {% extends "base.html" %} 
 {%block content%}
 
+<h2>USER PAGE</h2>
+
 <section>
     <div class="container my-5">
         <div class="userpage">
             <h1 class="text-body-emphasis">{{ User.UserNM }} ({{ User.UserEML }})</h1>
         </div>
-    </div>
-</section>
 
+    </div>
+{% for p in posts %}
+<article>
+    <p>{{ p.PostTXT }}</p>
+
+    <p>
+        by
+        {% for a in p.Authors %}
+            {{ a.User.UserNM }}
+            {% if loop.revindex > 2 %}
+                ,
+            {% elif loop.revindex == 2 %}
+                and
+            {% endif %}
+        {% endfor %}
+    </p>
+
+    <form method="POST" action="{{ url_for('AddAuthor', post_id=p.PostID) }}">
+        <input type="text" name="Username" placeholder="Username to add" required />
+        <button type="submit">Add author</button>
+    </form>
+</article>
+{% else %}
+<p><em>No posts yet</em></p>
+{% endfor %}
 {% endblock %}
