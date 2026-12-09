@@ -1,0 +1,15 @@
+{% extends "base.html" %} {%block content%}
+<h2>Login</h2>
+
+<form method="POST" Id="userlogin">
+<div>
+    <label for="Username">Username or email</label>
+    <input type="text" id="Username" name="Username" required />
+</div>
+<div>
+    <label for="Password">Password:</label>
+    <input type="password" id="Password" name="Password" required />
+</div>
+<button type="submit">Login</button>
+</form>
+{% endblock %}

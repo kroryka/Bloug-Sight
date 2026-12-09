@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=<device-width>, initial-scale=1.0">
     <title>Document</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='styles/styles.css')}}"
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles/styles.css')}}">
     {% block morehead%}
     {% endblock morehead%}
 </head>
@@ -14,13 +14,13 @@
     <div class="container">
         {# Display error messages (if any) #}
         {% if error %}
-        <p class="error">{{error}}</p>
+        <p class="error"> {{error}} </p>
         {% endif %}
 
         {# Display flashed messages #}
         {% with messages = get_flashed_messages(with_categories=true) %}
             {% if messages %}
-                {% include 'components/toasts.html' %}
+                <p class="{{ category }}">{{ message }}</p>
             {% endif %}
         {% endwith %}
 
@@ -34,22 +34,37 @@
     
 
     <ul>
+        <ul>
+        <li><a href="{{url_for('home')}}"><p>home</p></a></li>
+
+        {# !!!!If loged in!!!! #}
+
+        {% if session.get('user_id') %}
         <li>
-            <a href="{{url_for('home')}}">
-                <p>
-                    home
-                </p>
+            <a href="{{url_for('UserPage')}}">
+                <p>Go to your profile</p>
             </a>
         </li>
+        <li>
+            <a href="{{url_for('Logout')}}">
+                <p>Logout</p>
+            </a>
+        </li>
+
+        {# !!!!If not loged in!!!! #}
+
+        {% else %}
         <li>
             <a href="{{url_for('ProfileMaker')}}">
-                <p>
-                    Make a new profile (user)
-                </p>
+                <p>Make a new profile (user)</p>
             </a>
         </li>
-        
-        
+        <li>
+            <a href="{{url_for('LoginPage')}}">
+                <p>Login to profile</p>
+            </a>
+        </li>
+        {% endif %}
     </ul>
 </body>
 </html>

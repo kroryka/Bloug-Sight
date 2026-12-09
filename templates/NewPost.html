@@ -1,0 +1,16 @@
+{% extends "base.html" %} {%block content%}
+<h2>make a new Post</h2>
+
+
+<form method="POST" Id="NewPost">
+<div>
+    <label for="Username">Username or email</label>
+    <input type="text" id="Username" name="Username" required />
+</div>
+<div>
+    <label for="Password">Password:</label>
+    <input type="text" id="Password" name="Password" required />
+</div>
+<button type="submit">Login</button>
+</form>
+{% endblock %}
