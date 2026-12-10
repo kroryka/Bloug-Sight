@@ -1,7 +1,7 @@
 from flask import Flask, render_template, url_for, render_template_string, request, flash, redirect, session
 from flask_sqlalchemy import SQLAlchemy
-from model import db, User, Post, Authors
-import os
+from model import db, User, Post, Authors, Comment
+import os, random
 
 # Create our Flask app object
 app = Flask(__name__)
@@ -39,6 +39,8 @@ def ProfileMaker():
             UserPWD = request.form['Password']
             UserNM = request.form['Username'].strip()
             UserEML = request.form['email'].strip().lower()
+            UserCLR=f"hsl({random.randint(0, 359)}, 70%, 50%)"
+
             print(f"tying to make Post for UserPED: {UserPWD}, UserNM: {UserNM},UserEML: {UserEML} ")
 
 
@@ -129,23 +131,19 @@ def UserPage():
         if not user_id:
             return redirect(url_for('LoginPage'))
 
-        
         user = db.session.get(User, user_id)
         if not user:
             session.pop('user_id', None)
             return redirect(url_for('LoginPage'))
 
+        posts = Post.query.join(Authors).filter(Authors.UserID == user_id).order_by(Post.PostID.desc()).all()
+        users = User.query.all()
+        return render_template('UserPage.html', User=user, posts=posts, users=users)
 
-
-        posts = Post.query.join(Authors).filter(Authors.UserID == user_id)
-
-
-        return render_template('UserPage.html', User=user, posts=posts)
-        
     except Exception as e:
         print("THERE WAS AN ERROR LOADING THE USER PAGE")
         print(e)
-        error = "there was an error loading your Profile page"
+        error = "there was an error loading your page"
         return render_template('Homepage.html', error=error)
 
 @app.route("/login",  methods=['GET', 'POST'])
@@ -168,6 +166,10 @@ def LoginPage():
                     print("logged in")
                     return redirect(url_for('UserPage'))
 
+                if not user.UserCLR:
+                        user.UserCLR = f"hsl({random.randint(0, 359)}, 70%, 50%)"
+                        db.session.commit()
+
                 error = "Wrong username/e-mail or password"
                 return render_template('LoginPage.html', error=error)
 
@@ -186,19 +188,146 @@ def Logout():
     session.pop('user_id', None)
     return redirect(url_for('home'))
 
+@app.route("/addauthor/<int:post_id>", methods=['POST'])
+def AddAuthor(post_id):
+    user_id = session.get('user_id')
+    if not user_id:
+        return redirect(url_for('LoginPage'))
+
+    try:
+        newauthor = User.query.filter_by(UserNM=request.form['Username'].strip()).first()
+        print(f"typed: {request.form['Username']!r}, found: {newauthor}")
+        print(f"you are an author: {Authors.query.filter_by(PostID=post_id, UserID=user_id).first()}")
+
+        if (Authors.query.filter_by(PostID=post_id, UserID=user_id).first()
+                and newauthor
+                and not Authors.query.filter_by(PostID=post_id, UserID=newauthor.UserID).first()):
+            db.session.add(Authors(PostID=post_id, UserID=newauthor.UserID))
+            db.session.commit()
+            print("author added")
+
+    except Exception as e:
+        print("THERE WAS AN ERROR ADDING AN AUTHOR")
+        print(e)
+        db.session.rollback()
+
+    return redirect(url_for('UserPage'))
+
+
+@app.route("/deletepost/<int:post_id>", methods=['POST'])
+def DeletePost(post_id):
+    user_id = session.get('user_id')
+    if not user_id:
+        return redirect(url_for('LoginPage'))
+
+    try:
+        if Authors.query.filter_by(PostID=post_id, UserID=user_id).first():
+            Authors.query.filter_by(PostID=post_id).delete()
+            Comment.query.filter_by(PostID=post_id).delete()
+            Post.query.filter_by(PostID=post_id).delete()
+            
+            db.session.commit()
+
+    except Exception as e:
+        print("THERE WAS AN ERROR DELETING THE POST")
+        print(e)
+        db.session.rollback()
+
+    return redirect(url_for('UserPage'))
+
 
 @app.route("/editpost/<int:post_id>", methods=['POST'])
 def EditPost(post_id):
-        post = db.session.get(Post, post_id)
-        post.PostTXT = request.form['PostTXT'].strip()
-        db.session.commit()
-        return redirect(url_for('UserPage'))
+    user_id = session.get('user_id')
+    if not user_id:
+        return redirect(url_for('LoginPage'))
 
+    try:
+        if Authors.query.filter_by(PostID=post_id, UserID=user_id).first():
+            post = db.session.get(Post, post_id)
+            post.PostTXT = request.form['PostTXT'].strip()
+            db.session.commit()
 
-@app.route("/addauthor/<int:post_id>", methods=['POST'])
-def AddAuthor(post_id):
-    newauthor = User.query.filter_by(UserNM=request.form['Username'].strip()).first()
-    if newauthor:
-        db.session.add(Authors(PostID=post_id, UserID=newauthor.UserID))
-        db.session.commit()
+    except Exception as e:
+        print("THERE WAS AN ERROR EDITING THE POST")
+        print(e)
+        db.session.rollback()
+
     return redirect(url_for('UserPage'))
+
+@app.route("/removeauthor/<int:post_id>", methods=['POST'])
+def RemoveAuthor(post_id):
+    user_id = session.get('user_id')
+    if not user_id:
+        return redirect(url_for('LoginPage'))
+
+    try:
+        if Authors.query.filter_by(PostID=post_id, UserID=user_id).first():
+            Authors.query.filter_by(PostID=post_id, UserID=request.form['AuthorID']).delete()
+            db.session.commit()
+
+    except Exception as e:
+        print("THERE WAS AN ERROR REMOVING AN AUTHOR")
+        print(e)
+        db.session.rollback()
+
+    return redirect(url_for('UserPage'))
+
+@app.route("/addcomment/<int:post_id>", methods=['POST'])
+def AddComment(post_id):
+    user_id = session.get('user_id')
+    if not user_id:
+        return redirect(url_for('LoginPage'))
+
+    try:
+        CommentTXT = request.form['CommentTXT'].strip()
+
+        if CommentTXT:
+            db.session.add(Comment(CommentTXT=CommentTXT, PostID=post_id, UserID=user_id))
+            db.session.commit()
+
+    except Exception as e:
+        print("THERE WAS AN ERROR ADDING A COMMENT")
+        print(e)
+        db.session.rollback()
+
+    return redirect(request.referrer or url_for('home'))
+
+
+@app.route("/editcomment/<int:comment_id>", methods=['POST'])
+def EditComment(comment_id):
+    user_id = session.get('user_id')
+    if not user_id:
+        return redirect(url_for('LoginPage'))
+
+    try:
+        comment = db.session.get(Comment, comment_id)
+        if comment and comment.UserID == user_id:
+            comment.CommentTXT = request.form['CommentTXT'].strip()
+            db.session.commit()
+
+    except Exception as e:
+        print("THERE WAS AN ERROR EDITING A COMMENT")
+        print(e)
+        db.session.rollback()
+
+    return redirect(request.referrer or url_for('home'))
+
+@app.route("/deletecomment/<int:comment_id>", methods=['POST'])
+def DeleteComment(comment_id):
+    user_id = session.get('user_id')
+    if not user_id:
+        return redirect(url_for('LoginPage'))
+
+    try:
+        comment = db.session.get(Comment, comment_id)
+        if comment and comment.UserID == user_id:
+            db.session.delete(comment)
+            db.session.commit()
+
+    except Exception as e:
+        print("THERE WAS AN ERROR DELETING A COMMENT")
+        print(e)
+        db.session.rollback()
+
+    return redirect(request.referrer or url_for('home'))

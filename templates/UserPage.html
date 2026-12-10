@@ -1,4 +1,4 @@
-{% extends "base.html" %} 
+{% extends "base.html" %}
 {%block content%}
 
 <h2>USER PAGE</h2>
@@ -8,30 +8,82 @@
         <div class="userpage">
             <h1 class="text-body-emphasis">{{ User.UserNM }} ({{ User.UserEML }})</h1>
         </div>
-
     </div>
-{% for p in posts %}
-<article>
-    <p>{{ p.PostTXT }}</p>
 
-    <p>
-        by
-        {% for a in p.Authors %}
-            {{ a.User.UserNM }}
-            {% if loop.revindex > 2 %}
-                ,
-            {% elif loop.revindex == 2 %}
-                and
-            {% endif %}
+    <datalist id="allusers">
+        {% for u in users %}
+        <option value="{{ u.UserNM }}">
         {% endfor %}
-    </p>
+    </datalist>
 
-    <form method="POST" action="{{ url_for('AddAuthor', post_id=p.PostID) }}">
-        <input type="text" name="Username" placeholder="Username to add" required />
-        <button type="submit">Add author</button>
-    </form>
-</article>
-{% else %}
-<p><em>No posts yet</em></p>
-{% endfor %}
+    {% for p in posts %}
+    <article>
+        {% if p.Authors %}
+        <div class="avatar">{{ p.Authors[0].User.UserNM[0]|upper }}</div>
+        {% endif %}
+
+        <form method="POST" action="{{ url_for('EditPost', post_id=p.PostID) }}">
+            <textarea name="PostTXT" rows="3" required>{{ p.PostTXT }}</textarea>
+            <button type="submit">Modify post</button>
+        </form>
+
+        <p>
+            by
+            {% for a in p.Authors %}
+                {{ a.User.UserNM }}
+                {% if loop.revindex > 2 %}
+                    ,
+                {% elif loop.revindex == 2 %}
+                    and
+                {% endif %}
+            {% endfor %}
+        </p>
+
+    <details>
+        <summary>Comments ({{ p.Comments|length }})</summary>
+
+        {% for c in p.Comments %}
+        {% if c.UserID == session.get('user_id') %}
+        <form method="POST" action="{{ url_for('EditComment', comment_id=c.CommentID) }}">
+            <b>{{ c.User.UserNM }}:</b>
+            <input type="text" name="CommentTXT" value="{{ c.CommentTXT }}" required />
+            <button type="submit">Edit</button>
+        </form>
+        <form method="POST" action="{{ url_for('DeleteComment', comment_id=c.CommentID) }}">
+            <button type="submit">Remove</button>
+        </form>
+        {% else %}
+        <p><b>{{ c.User.UserNM }}:</b> {{ c.CommentTXT }}</p>
+        {% endif %}
+        {% else %}
+        <p><em>No comments yet</em></p>
+        {% endfor %}
+    </details>
+
+<p> ------make a chage to the post-----</p>
+        <form method="POST" action="{{ url_for('AddAuthor', post_id=p.PostID) }}">
+            <input type="text" name="Username" list="allusers" placeholder="Username to add" required />
+            <button type="submit">Add author</button>
+        </form>
+
+        <form method="POST" action="{{ url_for('RemoveAuthor', post_id=p.PostID) }}">
+            <select name="AuthorID">
+                {% for a in p.Authors %}
+                <option value="{{ a.UserID }}">{{ a.User.UserNM }}</option>
+                {% endfor %}
+            </select>
+            <button type="submit">Remove author</button>
+        </form>
+
+        <form method="POST" action="{{ url_for('DeletePost', post_id=p.PostID) }}">
+            <button type="submit">Remove post</button>
+        </form>
+    </article>
+    {% else %}
+    <p><em>No posts yet</em></p>
+    {% endfor %}
+
+    <button type="button" id="csstoggle">Turn styling OFF</button>
+</section>
+
 {% endblock %}

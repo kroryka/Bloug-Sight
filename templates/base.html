@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=<device-width>, initial-scale=1.0">
     <title>Document</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='styles/styles.css')}}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles/styles.css')}}">"
     {% block morehead%}
     {% endblock morehead%}
 </head>
@@ -37,8 +37,7 @@
         <ul>
         <li><a href="{{url_for('home')}}"><p>home</p></a></li>
 
-        {# !!!!If loged in!!!! #}
-
+        {# If not loged in #}
         {% if session.get('user_id') %}
         <li>
             <a href="{{url_for('UserPage')}}">
@@ -50,14 +49,8 @@
                 <p>Logout</p>
             </a>
         </li>
-        <li>
-            <a href="{{url_for('NewPost')}}">
-                <p>Make a NewPost</p>
-            </a>
-        </li>
 
-        {# !!!!If not loged in!!!! #}
-
+        {# If not loged in #}
         {% else %}
         <li>
             <a href="{{url_for('ProfileMaker')}}">

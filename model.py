@@ -17,8 +17,16 @@ class Post(db.Model):
     PostID = db.Column(db.Integer, primary_key = True) 
     PostTXT = db.Column(db.String, nullable=False)
     Authors = db.relationship('Authors', backref='Post', lazy=True)
+    Comments = db.relationship('Comment', backref='Post', lazy=True)
 
 class Authors(db.Model): 
     AuthorsID = db.Column(db.Integer, primary_key = True) 
     PostID = db.Column(db.Integer, db.ForeignKey('post.PostID'), nullable=False) 
     UserID = db.Column(db.Integer, db.ForeignKey('user.UserID'))
+
+class Comment(db.Model):
+    CommentID = db.Column(db.Integer, primary_key = True)
+    CommentTXT = db.Column(db.String, nullable=False)
+    PostID = db.Column(db.Integer, db.ForeignKey('post.PostID'), nullable=False)
+    UserID = db.Column(db.Integer, db.ForeignKey('user.UserID'), nullable=False)
+    User = db.relationship('User')
