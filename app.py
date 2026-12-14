@@ -92,13 +92,14 @@ def NewPost():
     if request.method == 'POST':
         try: 
             PostTXT = request.form['PostTXT'].strip()
+            PostTTL = request.form['PostTTL'].strip()
 
             if not PostTXT:
                 error = "Your post is nothing and thas not entertaing"
                 return render_template('NewPost.html', error=error)
             print(f"the Text for the post is  {PostTXT}")
             #the post is like in memory still or it like in BATA 
-            NewPostBETA = Post(PostTXT = PostTXT)
+            NewPostBETA = Post(PostTXT = PostTXT, PostTTL = PostTTL)
             db.session.add(NewPostBETA)
             db.session.flush()
 
@@ -246,6 +247,7 @@ def EditPost(post_id):
         if Authors.query.filter_by(PostID=post_id, UserID=user_id).first():
             post = db.session.get(Post, post_id)
             post.PostTXT = request.form['PostTXT'].strip()
+            post.PostTTL = request.form['PostTTL'].strip()
             db.session.commit()
 
     except Exception as e:

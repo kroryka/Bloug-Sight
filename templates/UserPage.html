@@ -78,6 +78,11 @@
         <form method="POST" action="{{ url_for('DeletePost', post_id=p.PostID) }}">
             <button type="submit">Remove post</button>
         </form>
+        <form method="POST" action="{{ url_for('EditPost', post_id=p.PostID) }}">
+            <input type="text" name="PostTTL" value="{{ p.PostTTL or '' }}" placeholder="Title" required />
+            <textarea name="PostTXT" rows="3" required>{{ p.PostTXT }}</textarea>
+            <button type="submit">Modify post</button>
+        </form>
     </article>
     {% else %}
     <p><em>No posts yet</em></p>

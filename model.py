@@ -18,6 +18,7 @@ class Post(db.Model):
     PostTXT = db.Column(db.String, nullable=False)
     Authors = db.relationship('Authors', backref='Post', lazy=True)
     Comments = db.relationship('Comment', backref='Post', lazy=True)
+    PostTTL = db.Column(db.String) #title
 
 class Authors(db.Model): 
     AuthorsID = db.Column(db.Integer, primary_key = True) 

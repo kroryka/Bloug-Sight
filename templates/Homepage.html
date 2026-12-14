@@ -26,6 +26,11 @@
 <div class="posts">
 {% for p in posts %}
 <article class="post">
+
+    {% if p.PostTTL %}
+    <h3>{{ p.PostTTL }}</h3>
+    {% endif %}
+    
     <p>{{ p.PostTXT }}</p>
 
     <p>
