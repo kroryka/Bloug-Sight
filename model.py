@@ -16,8 +16,9 @@ class Post(db.Model):
     PostTXT = db.Column(db.String, nullable=False)
     Authors = db.relationship('Authors', backref='Post', lazy=True)
     Comments = db.relationship('Comment', backref='Post', lazy=True)
-    PostTTL = db.Column(db.String) #title
+    PostTTL = db.Column(db.String) #
     Votes = db.relationship('Vote', backref='Post', lazy=True)
+    PostFlairs = db.relationship('PostFlair', backref='Post', lazy=True)
 
 class Authors(db.Model): 
     AuthorsID = db.Column(db.Integer, primary_key = True) 
@@ -39,3 +40,13 @@ class Vote(db.Model):
     PostID = db.Column(db.Integer, db.ForeignKey('post.PostID')) #set for post votes
     CommentID = db.Column(db.Integer, db.ForeignKey('comment.CommentID')) #set for comment votes
     Value = db.Column(db.Integer, nullable=False)
+
+class Flair(db.Model):
+    FlairID = db.Column(db.Integer, primary_key = True)
+    FlairNM = db.Column(db.String, unique=True, nullable=False)
+    PostFlairs = db.relationship('PostFlair', backref='Flair', lazy=True)
+
+class PostFlair(db.Model):
+    PostFlairID = db.Column(db.Integer, primary_key = True)
+    PostID = db.Column(db.Integer, db.ForeignKey('post.PostID'), nullable=False)
+    FlairID = db.Column(db.Integer, db.ForeignKey('flair.FlairID'), nullable=False)

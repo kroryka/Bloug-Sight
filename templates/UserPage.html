@@ -45,6 +45,9 @@
         {% for u in users %}
         <option value="{{ u.UserNM }}">
         {% endfor %}
+        {% for f in flairs %}
+        <option value="{{ f.FlairNM }}">
+        {% endfor %}
     </datalist>
 
     <div class="posts">
@@ -57,6 +60,9 @@
         <div class="avatar">{{ p.Authors[0].User.UserNM[0]|upper }}</div>
         {% endif %}
 
+        {% for pf in p.PostFlairs %}
+        <span class="flair">{{ pf.Flair.FlairNM }}</span>
+        {% endfor %}
         <p>
             by
             {% for a in p.Authors %}
@@ -92,6 +98,25 @@
                 <select name="AuthorID">
                     {% for a in p.Authors %}
                     <option value="{{ a.UserID }}">{{ a.User.UserNM }}</option>
+                    {% endfor %}
+                </select>
+                <button type="submit">Remove</button>
+            </form>
+
+        </details>
+
+                <details class="section">
+            <summary>Flairs</summary>
+
+            <form method="POST" action="{{ url_for('AddFlair', post_id=p.PostID) }}">
+                <input type="text" name="FlairNM" list="allflairs" placeholder="Flair to add" required />
+                <button type="submit">Add</button>
+            </form>
+
+            <form method="POST" action="{{ url_for('RemoveFlair', post_id=p.PostID) }}">
+                <select name="FlairID">
+                    {% for pf in p.PostFlairs %}
+                    <option value="{{ pf.FlairID }}">{{ pf.Flair.FlairNM }}</option>
                     {% endfor %}
                 </select>
                 <button type="submit">Remove</button>

@@ -11,6 +11,15 @@
     <label for="PostTXT">Post:</label>
     <textarea id="PostTXT" name="PostTXT" rows="6" required></textarea>
 </div>
+<div>
+    <label for="FlairNM">Flair (optional):</label>
+    <input type="text" id="FlairNM" name="FlairNM" list="allflairs" />
+    <datalist id="allflairs">
+        {% for f in flairs %}
+        <option value="{{ f.FlairNM }}">
+        {% endfor %}
+    </datalist>
+</div>
 <button type="submit">Post</button>
 </form>
 {% endblock %}

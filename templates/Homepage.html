@@ -46,6 +46,10 @@
     
     <p>{{ p.PostTXT }}</p>
 
+
+    {% for pf in p.PostFlairs %}
+    <span class="flair">{{ pf.Flair.FlairNM }}</span>
+    {% endfor %}
     <p>
         by
         {% for a in p.Authors %}

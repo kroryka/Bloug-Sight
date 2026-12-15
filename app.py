@@ -1,6 +1,6 @@
 from flask import Flask, render_template, url_for, render_template_string, request, flash, redirect, session
 from flask_sqlalchemy import SQLAlchemy
-from model import db, User, Post, Authors, Comment, Vote
+from model import db, User, Post, Authors, Comment, Vote, Flair, PostFlair
 import os, random
 
 # Create our Flask app object
@@ -87,6 +87,8 @@ def NewPost():
     user_id = session.get('user_id')
     if not user_id:
         return redirect(url_for('LoginPage'))
+
+    flairs = Flair.query.order_by(Flair.FlairNM).all()
     
     #actily making the post
     if request.method == 'POST':
@@ -96,7 +98,7 @@ def NewPost():
 
             if not PostTXT:
                 error = "Your post is nothing and thas not entertaing"
-                return render_template('NewPost.html', error=error)
+                return render_template('NewPost.html', error=error, flairs=flairs)
             print(f"the Text for the post is  {PostTXT}")
             #the post is like in memory still or it like in BATA 
             NewPostBETA = Post(PostTXT = PostTXT, PostTTL = PostTTL)
@@ -109,6 +111,16 @@ def NewPost():
             
             db.session.add(NewAuthor)
 
+        
+            FlairNM = request.form.get('FlairNM', '').strip()
+            if FlairNM:
+                flair = Flair.query.filter(db.func.lower(Flair.FlairNM) == FlairNM.lower()).first()
+                if not flair:
+                    flair = Flair(FlairNM=FlairNM)
+                    db.session.add(flair)
+                    db.session.flush()
+                db.session.add(PostFlair(PostID=NewPostBETA.PostID, FlairID=flair.FlairID))
+
             db.session.commit()
             print("post commited")
             return redirect(url_for('home'))
@@ -119,10 +131,10 @@ def NewPost():
                 print(e)
                 db.session.rollback()
                 error = "there was an error making the post"
-                return render_template('NewPost.html', error=error)
+                return render_template('NewPost.html', error=error, flairs=flairs)
 
 
-    return render_template('NewPost.html')
+    return render_template('NewPost.html', flairs=flairs)
 
 
 @app.route("/userpage",  methods=['GET', 'POST'])
@@ -139,6 +151,7 @@ def UserPage():
 
         posts = Post.query.join(Authors).filter(Authors.UserID == user_id).order_by(Post.PostID.desc()).all()
         users = User.query.all()
+        flairs = Flair.query.order_by(Flair.FlairNM).all()
         return render_template('UserPage.html', User=user, posts=posts, users=users)
 
     except Exception as e:
@@ -227,6 +240,7 @@ def DeletePost(post_id):
             comment_ids = [c.CommentID for c in Comment.query.filter_by(PostID=post_id)]
             Vote.query.filter(Vote.CommentID.in_(comment_ids)).delete()
             Vote.query.filter_by(PostID=post_id).delete()
+            PostFlair.query.filter_by(PostID=post_id).delete()
             Comment.query.filter_by(PostID=post_id).delete()
             Post.query.filter_by(PostID=post_id).delete()
             
@@ -350,6 +364,7 @@ def Search():
                 .join(User, Authors.UserID == User.UserID)
                 .filter(Post.PostTXT.ilike(f"%{q}%")
                         | Post.PostTTL.ilike(f"%{q}%")
+                        | Flair.FlairNM.ilike(f"%{q}%")
                         | User.UserNM.ilike(f"%{q}%"))
                 .distinct()
                 .order_by(Post.PostID.desc())
@@ -415,3 +430,55 @@ def VoteComment(comment_id):
     return redirect(request.referrer or url_for('home'))
 
 
+@app.route("/addflair/<int:post_id>", methods=['POST'])
+def AddFlair(post_id):
+    user_id = session.get('user_id')
+    if not user_id:
+        return redirect(url_for('LoginPage'))
+
+    try:
+        FlairNM = request.form['FlairNM'].strip()
+        flair = Flair.query.filter(db.func.lower(Flair.FlairNM) == FlairNM.lower()).first()
+
+        if Authors.query.filter_by(PostID=post_id, UserID=user_id).first() and FlairNM:
+            # make the flair if nobody has used it yet
+            if not flair:
+                flair = Flair(FlairNM=FlairNM)
+                db.session.add(flair)
+                db.session.flush()
+
+            # only add if the post doesn't already have it
+            if not PostFlair.query.filter_by(PostID=post_id, FlairID=flair.FlairID).first():
+                db.session.add(PostFlair(PostID=post_id, FlairID=flair.FlairID))
+                db.session.commit()
+
+    except Exception as e:
+        print("THERE WAS AN ERROR ADDING A FLAIR")
+        print(e)
+        db.session.rollback()
+
+    return redirect(url_for('UserPage'))
+
+
+@app.route("/removeflair/<int:post_id>", methods=['POST'])
+def RemoveFlair(post_id):
+    user_id = session.get('user_id')
+    if not user_id:
+        return redirect(url_for('LoginPage'))
+
+    try:
+        if Authors.query.filter_by(PostID=post_id, UserID=user_id).first():
+            FlairID = request.form['FlairID']
+            PostFlair.query.filter_by(PostID=post_id, FlairID=FlairID).delete()
+
+            # if no post uses the flair anymore, delete it so the suggestions stay clean
+            if not PostFlair.query.filter_by(FlairID=FlairID).first():
+                Flair.query.filter_by(FlairID=FlairID).delete()
+            db.session.commit()
+
+    except Exception as e:
+        print("THERE WAS AN ERROR REMOVING A FLAIR")
+        print(e)
+        db.session.rollback()
+
+    return redirect(url_for('UserPage'))
