@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{%block content%}
+
+<style>
+    .posts {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 12px;
+        align-items: start;
+    }
+    .post {
+        background: #d1d5db;
+        padding: 12px;
+        border-radius: 8px;
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+
+</style>
+
+<h2>Search</h2>
+
+<form method="GET" action="{{ url_for('Search') }}">
+    <input type="text" name="q" value="{{ q }}" placeholder="Search titles, posts or usernames" required />
+    <button type="submit">Search</button>
+</form>
+
+{% if q %}
+<p>{{ posts|length }} result(s) for "{{ q }}"</p>
+{% endif %}
+
+<div class="posts">
+{% for p in posts %}
+{% set clr = p.Authors[0].User.UserCLR if p.Authors and p.Authors[0].User.UserCLR else '#3b82f6' %}
+<article class="post" style="--clr: {{ clr }};">
+    {% if p.Authors %}
+    <div class="avatar">{{ p.Authors[0].User.UserNM[0]|upper }}</div>
+    {% endif %}
+
+    {% if p.PostTTL %}
+    <h3>{{ p.PostTTL }}</h3>
+    {% endif %}
+    <p>{{ p.PostTXT }}</p>
+
+    <p>
+        by
+        {% for a in p.Authors %}
+            {{ a.User.UserNM }}
+            {% if loop.revindex > 2 %}
+                ,
+            {% elif loop.revindex == 2 %}
+                and
+            {% endif %}
+        {% endfor %}
+    </p>
+</article>
+{% else %}
+{% if q %}
+<p><em>No posts found</em></p>
+{% endif %}
+{% endfor %}
+</div>
+
+{% endblock %}

@@ -1,6 +1,32 @@
 {% extends "base.html" %}
 {%block content%}
 
+<style>
+    .posts {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+        align-items: start;
+    }
+    .post {
+        background: #d1d5db;
+        padding: 12px;
+        border-radius: 8px;
+        min-width: 0;
+        overflow-wrap: anywhere;
+        
+    }
+    .post input[type="text"], .post textarea { width: 100%; }
+
+    form.stack { flex-direction: column; align-items: stretch; }
+    form.stack button { align-self: flex-end; }
+    .section { border-top: 1px solid #9ca3af; margin-top: 10px; padding-top: 6px; }
+    .foot { display: flex; justify-content: flex-end; margin-top: 10px; }
+
+    @media (max-width: 1100px) { .posts { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 700px)  { .posts { grid-template-columns: 1fr; } }
+</style>
+
 <h2>USER PAGE</h2>
 
 <section>
@@ -16,16 +42,13 @@
         {% endfor %}
     </datalist>
 
+    <div class="posts">
     {% for p in posts %}
-    <article>
+    {% set clr = p.Authors[0].User.UserCLR if p.Authors and p.Authors[0].User.UserCLR else '#3b82f6' %}
+    <article class="post" style="--clr: {{ clr }};">
         {% if p.Authors %}
         <div class="avatar">{{ p.Authors[0].User.UserNM[0]|upper }}</div>
         {% endif %}
-
-        <form method="POST" action="{{ url_for('EditPost', post_id=p.PostID) }}">
-            <textarea name="PostTXT" rows="3" required>{{ p.PostTXT }}</textarea>
-            <button type="submit">Modify post</button>
-        </form>
 
         <p>
             by
@@ -39,54 +62,66 @@
             {% endfor %}
         </p>
 
-    <details>
-        <summary>Comments ({{ p.Comments|length }})</summary>
-
-        {% for c in p.Comments %}
-        {% if c.UserID == session.get('user_id') %}
-        <form method="POST" action="{{ url_for('EditComment', comment_id=c.CommentID) }}">
-            <b>{{ c.User.UserNM }}:</b>
-            <input type="text" name="CommentTXT" value="{{ c.CommentTXT }}" required />
-            <button type="submit">Edit</button>
-        </form>
-        <form method="POST" action="{{ url_for('DeleteComment', comment_id=c.CommentID) }}">
-            <button type="submit">Remove</button>
-        </form>
-        {% else %}
-        <p><b>{{ c.User.UserNM }}:</b> {{ c.CommentTXT }}</p>
-        {% endif %}
-        {% else %}
-        <p><em>No comments yet</em></p>
-        {% endfor %}
-    </details>
-
-<p> ------make a chage to the post-----</p>
-        <form method="POST" action="{{ url_for('AddAuthor', post_id=p.PostID) }}">
-            <input type="text" name="Username" list="allusers" placeholder="Username to add" required />
-            <button type="submit">Add author</button>
-        </form>
-
-        <form method="POST" action="{{ url_for('RemoveAuthor', post_id=p.PostID) }}">
-            <select name="AuthorID">
-                {% for a in p.Authors %}
-                <option value="{{ a.UserID }}">{{ a.User.UserNM }}</option>
-                {% endfor %}
-            </select>
-            <button type="submit">Remove author</button>
-        </form>
-
-        <form method="POST" action="{{ url_for('DeletePost', post_id=p.PostID) }}">
-            <button type="submit">Remove post</button>
-        </form>
-        <form method="POST" action="{{ url_for('EditPost', post_id=p.PostID) }}">
+        <form class="stack" method="POST" action="{{ url_for('EditPost', post_id=p.PostID) }}">
             <input type="text" name="PostTTL" value="{{ p.PostTTL or '' }}" placeholder="Title" required />
             <textarea name="PostTXT" rows="3" required>{{ p.PostTXT }}</textarea>
-            <button type="submit">Modify post</button>
+            <button type="submit">Save changes</button>
         </form>
+
+        <details class="section">
+            <summary>Authors</summary>
+
+            <form method="POST" action="{{ url_for('AddAuthor', post_id=p.PostID) }}">
+                <input type="text" name="Username" list="allusers" placeholder="Username to add" required />
+                <button type="submit">Add</button>
+            </form>
+
+            <form method="POST" action="{{ url_for('RemoveAuthor', post_id=p.PostID) }}">
+                <select name="AuthorID">
+                    {% for a in p.Authors %}
+                    <option value="{{ a.UserID }}">{{ a.User.UserNM }}</option>
+                    {% endfor %}
+                </select>
+                <button type="submit">Remove</button>
+            </form>
+        </details>
+
+        <details class="section">
+            <summary>Comments ({{ p.Comments|length }})</summary>
+
+            {% for c in p.Comments %}
+            {% if c.UserID == session.get('user_id') %}
+            <form method="POST" action="{{ url_for('EditComment', comment_id=c.CommentID) }}">
+                <b>{{ c.User.UserNM }}:</b>
+                <input type="text" name="CommentTXT" value="{{ c.CommentTXT }}" required />
+                <button type="submit">Edit</button>
+            </form>
+            <form method="POST" action="{{ url_for('DeleteComment', comment_id=c.CommentID) }}">
+                <button type="submit">Remove</button>
+            </form>
+            {% else %}
+            <p><b>{{ c.User.UserNM }}:</b> {{ c.CommentTXT }}</p>
+            {% endif %}
+            {% else %}
+            <p><em>No comments yet</em></p>
+            {% endfor %}
+
+            <form method="POST" action="{{ url_for('AddComment', post_id=p.PostID) }}">
+                <input type="text" name="CommentTXT" placeholder="Write a comment" required />
+                <button type="submit">Comment</button>
+            </form>
+        </details>
+
+        <div class="foot">
+            <form method="POST" action="{{ url_for('DeletePost', post_id=p.PostID) }}">
+                <button type="submit">Remove post</button>
+            </form>
+        </div>
     </article>
     {% else %}
     <p><em>No posts yet</em></p>
     {% endfor %}
+    </div>
 
     <button type="button" id="csstoggle">Turn styling OFF</button>
 </section>

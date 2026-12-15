@@ -333,3 +333,26 @@ def DeleteComment(comment_id):
         db.session.rollback()
 
     return redirect(request.referrer or url_for('home'))
+
+@app.route("/search")
+def Search():
+    q = request.args.get('q', '').strip()
+    posts = []
+
+    if q:
+        try:
+            posts = (Post.query
+                .join(Authors, Authors.PostID == Post.PostID)
+                .join(User, Authors.UserID == User.UserID)
+                .filter(Post.PostTXT.ilike(f"%{q}%")
+                        | Post.PostTTL.ilike(f"%{q}%")
+                        | User.UserNM.ilike(f"%{q}%"))
+                .distinct()
+                .order_by(Post.PostID.desc())
+                .all())
+
+        except Exception as e:
+            print("THERE WAS AN ERROR SEARCHING")
+            print(e)
+
+    return render_template('Search.html', posts=posts, q=q)
