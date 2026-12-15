@@ -44,6 +44,12 @@
             {% endif %}
         {% endfor %}
     </p>
+    {% set ups = p.Votes|selectattr('Value', 'equalto', 1)|list|length %}
+        {% set downs = p.Votes|selectattr('Value', 'equalto', -1)|list|length %}
+        <form method="POST" action="{{ url_for('VotePost', post_id=p.PostID) }}">
+            <button type="submit" name="Value" value="1">👍 {{ ups }}</button>
+            <button type="submit" name="Value" value="-1">👎 {{ downs }}</button>
+        </form>
 
     <details>
         <summary>Comments ({{ p.Comments|length }})</summary>
@@ -60,6 +66,17 @@
         </form>
         {% else %}
         <p><b>{{ c.User.UserNM }}:</b> {{ c.CommentTXT }}</p>
+        
+
+        {% set cups = c.Votes|selectattr('Value', 'equalto', 1)|list|length %}
+        {% set cdowns = c.Votes|selectattr('Value', 'equalto', -1)|list|length %}
+        <form method="POST" action="{{ url_for('VoteComment', comment_id=c.CommentID) }}">
+                <button type="submit" name="Value" value="1">👍 {{ cups }}</button>
+                <button type="submit" name="Value" value="-1">👎 {{ cdowns }}</button>
+            </form>
+
+
+
         {% endif %}
         {% else %}
         <p><em>No comments yet</em></p>

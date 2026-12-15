@@ -1,6 +1,6 @@
 from flask import Flask, render_template, url_for, render_template_string, request, flash, redirect, session
 from flask_sqlalchemy import SQLAlchemy
-from model import db, User, Post, Authors, Comment
+from model import db, User, Post, Authors, Comment, Vote
 import os, random
 
 # Create our Flask app object
@@ -224,6 +224,9 @@ def DeletePost(post_id):
     try:
         if Authors.query.filter_by(PostID=post_id, UserID=user_id).first():
             Authors.query.filter_by(PostID=post_id).delete()
+            comment_ids = [c.CommentID for c in Comment.query.filter_by(PostID=post_id)]
+            Vote.query.filter(Vote.CommentID.in_(comment_ids)).delete()
+            Vote.query.filter_by(PostID=post_id).delete()
             Comment.query.filter_by(PostID=post_id).delete()
             Post.query.filter_by(PostID=post_id).delete()
             
@@ -324,6 +327,7 @@ def DeleteComment(comment_id):
     try:
         comment = db.session.get(Comment, comment_id)
         if comment and comment.UserID == user_id:
+            Vote.query.filter_by(CommentID=comment_id).delete()
             db.session.delete(comment)
             db.session.commit()
 
@@ -356,3 +360,58 @@ def Search():
             print(e)
 
     return render_template('Search.html', posts=posts, q=q)
+
+@app.route("/votepost/<int:post_id>", methods=['POST'])
+def VotePost(post_id):
+    user_id = session.get('user_id')
+    if not user_id:
+        return redirect(url_for('LoginPage'))
+
+    try:
+        value = int(request.form['Value'])
+        vote = Vote.query.filter_by(UserID=user_id, PostID=post_id).first()
+
+        if value in (1, -1):
+            if vote and vote.Value == value:
+                db.session.delete(vote)      
+            elif vote:
+                vote.Value = value           
+            else:
+                db.session.add(Vote(UserID=user_id, PostID=post_id, Value=value))
+            db.session.commit()
+
+    except Exception as e:
+        print("THERE WAS AN ERROR VOTING ON A POST")
+        print(e)
+        db.session.rollback()
+
+    return redirect(request.referrer or url_for('home'))
+
+
+@app.route("/votecomment/<int:comment_id>", methods=['POST'])
+def VoteComment(comment_id):
+    user_id = session.get('user_id')
+    if not user_id:
+        return redirect(url_for('LoginPage'))
+
+    try:
+        value = int(request.form['Value'])
+        vote = Vote.query.filter_by(UserID=user_id, CommentID=comment_id).first()
+
+        if value in (1, -1):
+            if vote and vote.Value == value:
+                db.session.delete(vote)
+            elif vote:
+                vote.Value = value
+            else:
+                db.session.add(Vote(UserID=user_id, CommentID=comment_id, Value=value))
+            db.session.commit()
+
+    except Exception as e:
+        print("THERE WAS AN ERROR VOTING ON A COMMENT")
+        print(e)
+        db.session.rollback()
+
+    return redirect(request.referrer or url_for('home'))
+
+

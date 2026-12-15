@@ -11,14 +11,13 @@ class User(db.Model):
     UserCLR= db.Column (db.String)
     Authors = db.relationship('Authors', backref='User', lazy=True)
 
-
-
 class Post(db.Model):
     PostID = db.Column(db.Integer, primary_key = True) 
     PostTXT = db.Column(db.String, nullable=False)
     Authors = db.relationship('Authors', backref='Post', lazy=True)
     Comments = db.relationship('Comment', backref='Post', lazy=True)
     PostTTL = db.Column(db.String) #title
+    Votes = db.relationship('Vote', backref='Post', lazy=True)
 
 class Authors(db.Model): 
     AuthorsID = db.Column(db.Integer, primary_key = True) 
@@ -31,3 +30,12 @@ class Comment(db.Model):
     PostID = db.Column(db.Integer, db.ForeignKey('post.PostID'), nullable=False)
     UserID = db.Column(db.Integer, db.ForeignKey('user.UserID'), nullable=False)
     User = db.relationship('User')
+    Votes = db.relationship('Vote', backref='Post', lazy=True)
+    Votes = db.relationship('Vote', backref='Comment', lazy=True)
+
+class Vote(db.Model):
+    VoteID = db.Column(db.Integer, primary_key = True)
+    UserID = db.Column(db.Integer, db.ForeignKey('user.UserID'), nullable=False)
+    PostID = db.Column(db.Integer, db.ForeignKey('post.PostID')) #set for post votes
+    CommentID = db.Column(db.Integer, db.ForeignKey('comment.CommentID')) #set for comment votes
+    Value = db.Column(db.Integer, nullable=False)

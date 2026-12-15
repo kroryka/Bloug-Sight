@@ -14,7 +14,7 @@
         border-radius: 8px;
         min-width: 0;
         overflow-wrap: anywhere;
-        
+        border-top: 5px solid var(--clr, #3b82f6);
     }
     .post input[type="text"], .post textarea { width: 100%; }
 
@@ -30,11 +30,7 @@
 <h2>USER PAGE</h2>
 
 <section>
-    <div class="container my-5">
-        <div class="userpage">
-            <h1 class="text-body-emphasis">{{ User.UserNM }} ({{ User.UserEML }})</h1>
-        </div>
-    </div>
+    <h1>{{ User.UserNM }} ({{ User.UserEML }})</h1>
 
     <datalist id="allusers">
         {% for u in users %}
@@ -45,6 +41,8 @@
     <div class="posts">
     {% for p in posts %}
     {% set clr = p.Authors[0].User.UserCLR if p.Authors and p.Authors[0].User.UserCLR else '#3b82f6' %}
+    {% set ups = p.Votes|selectattr('Value', 'equalto', 1)|list|length %}
+    {% set downs = p.Votes|selectattr('Value', 'equalto', -1)|list|length %}
     <article class="post" style="--clr: {{ clr }};">
         {% if p.Authors %}
         <div class="avatar">{{ p.Authors[0].User.UserNM[0]|upper }}</div>
@@ -61,6 +59,11 @@
                 {% endif %}
             {% endfor %}
         </p>
+
+        <form method="POST" action="{{ url_for('VotePost', post_id=p.PostID) }}">
+            <button type="submit" name="Value" value="1">👍 {{ ups }}</button>
+            <button type="submit" name="Value" value="-1">👎 {{ downs }}</button>
+        </form>
 
         <form class="stack" method="POST" action="{{ url_for('EditPost', post_id=p.PostID) }}">
             <input type="text" name="PostTTL" value="{{ p.PostTTL or '' }}" placeholder="Title" required />
@@ -90,6 +93,9 @@
             <summary>Comments ({{ p.Comments|length }})</summary>
 
             {% for c in p.Comments %}
+            {% set cups = c.Votes|selectattr('Value', 'equalto', 1)|list|length %}
+            {% set cdowns = c.Votes|selectattr('Value', 'equalto', -1)|list|length %}
+
             {% if c.UserID == session.get('user_id') %}
             <form method="POST" action="{{ url_for('EditComment', comment_id=c.CommentID) }}">
                 <b>{{ c.User.UserNM }}:</b>
@@ -102,6 +108,11 @@
             {% else %}
             <p><b>{{ c.User.UserNM }}:</b> {{ c.CommentTXT }}</p>
             {% endif %}
+
+            <form method="POST" action="{{ url_for('VoteComment', comment_id=c.CommentID) }}">
+                <button type="submit" name="Value" value="1">👍 {{ cups }}</button>
+                <button type="submit" name="Value" value="-1">👎 {{ cdowns }}</button>
+            </form>
             {% else %}
             <p><em>No comments yet</em></p>
             {% endfor %}
