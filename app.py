@@ -89,7 +89,7 @@ def NewPost():
         return redirect(url_for('LoginPage'))
 
     flairs = Flair.query.order_by(Flair.FlairNM).all()
-    
+
     #actily making the post
     if request.method == 'POST':
         try: 
@@ -110,13 +110,14 @@ def NewPost():
             NewAuthor = Authors(PostID=NewPostBETA.PostID, UserID=user_id)
             
             db.session.add(NewAuthor)
+            db.session.flush()
 
         
-            FlairNM = request.form.get('FlairNM', '').strip()
+            FlairNM = request.form.get('FlairNM', '').strip()[:20]
             if FlairNM:
                 flair = Flair.query.filter(db.func.lower(Flair.FlairNM) == FlairNM.lower()).first()
                 if not flair:
-                    flair = Flair(FlairNM=FlairNM)
+                    flair = Flair(FlairNM=FlairNM, FlairCLR=f"hsl({random.randint(0, 359)}, 70%, 40%)")
                     db.session.add(flair)
                     db.session.flush()
                 db.session.add(PostFlair(PostID=NewPostBETA.PostID, FlairID=flair.FlairID))
@@ -437,13 +438,13 @@ def AddFlair(post_id):
         return redirect(url_for('LoginPage'))
 
     try:
-        FlairNM = request.form['FlairNM'].strip()
+        FlairNM = request.form['FlairNM'].strip()[:20]
         flair = Flair.query.filter(db.func.lower(Flair.FlairNM) == FlairNM.lower()).first()
 
         if Authors.query.filter_by(PostID=post_id, UserID=user_id).first() and FlairNM:
             # make the flair if nobody has used it yet
             if not flair:
-                flair = Flair(FlairNM=FlairNM)
+                flair = Flair(FlairNM=FlairNM, FlairCLR=f"hsl({random.randint(0, 359)}, 70%, 40%)")
                 db.session.add(flair)
                 db.session.flush()
 

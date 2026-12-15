@@ -68,7 +68,9 @@
             {% endif %}
         {% endfor %}
     </p>
-    <button type="button" class="oldman-btn" onclick="this.closest('article').classList.toggle('oldman')">Old-Man-Vision</button>
+    {% for pf in p.PostFlairs %}
+    <span class="flair" style="background: {{ pf.Flair.FlairCLR or '#3b82f6' }};">{{ pf.Flair.FlairNM }}</span>
+    {% endfor %}
 </article>
 
 {% else %}

@@ -45,6 +45,7 @@ class Flair(db.Model):
     FlairID = db.Column(db.Integer, primary_key = True)
     FlairNM = db.Column(db.String, unique=True, nullable=False)
     PostFlairs = db.relationship('PostFlair', backref='Flair', lazy=True)
+    FlairCLR = db.Column(db.String)
 
 class PostFlair(db.Model):
     PostFlairID = db.Column(db.Integer, primary_key = True)

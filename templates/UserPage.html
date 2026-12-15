@@ -61,7 +61,7 @@
         {% endif %}
 
         {% for pf in p.PostFlairs %}
-        <span class="flair">{{ pf.Flair.FlairNM }}</span>
+        <span class="flair" style="background: {{ pf.Flair.FlairCLR or '#3b82f6' }};">{{ pf.Flair.FlairNM }}</span>
         {% endfor %}
         <p>
             by
