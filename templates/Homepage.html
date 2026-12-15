@@ -18,6 +18,19 @@
         overflow-y: auto;
     }
     .post input[type="text"] { width: 100%; }
+    article { position: relative; }
+        .post.oldman {
+            grid-column: 1 / -1;
+            height: auto;
+            overflow: visible;
+            font-size: 1.5rem;
+            line-height: 1.7;
+        }
+        .post.oldman input[type="text"],
+        .post.oldman textarea,
+        .post.oldman select,
+        .post.oldman button { font-size: 1.1rem; }
+
 
 </style>
 
@@ -50,6 +63,7 @@
             <button type="submit" name="Value" value="1">👍 {{ ups }}</button>
             <button type="submit" name="Value" value="-1">👎 {{ downs }}</button>
         </form>
+    
 
     <details>
         <summary>Comments ({{ p.Comments|length }})</summary>
@@ -64,24 +78,14 @@
         <form method="POST" action="{{ url_for('DeleteComment', comment_id=c.CommentID) }}">
             <button type="submit">Remove</button>
         </form>
+        
         {% else %}
         <p><b>{{ c.User.UserNM }}:</b> {{ c.CommentTXT }}</p>
-        
-
-        {% set cups = c.Votes|selectattr('Value', 'equalto', 1)|list|length %}
-        {% set cdowns = c.Votes|selectattr('Value', 'equalto', -1)|list|length %}
-        <form method="POST" action="{{ url_for('VoteComment', comment_id=c.CommentID) }}">
-                <button type="submit" name="Value" value="1">👍 {{ cups }}</button>
-                <button type="submit" name="Value" value="-1">👎 {{ cdowns }}</button>
-            </form>
-
-
-
         {% endif %}
         {% else %}
         <p><em>No comments yet</em></p>
         {% endfor %}
-
+        
         {% if session.get('user_id') %}
         <form method="POST" action="{{ url_for('AddComment', post_id=p.PostID) }}">
             <input type="text" name="CommentTXT" placeholder="Write a comment" required />
@@ -89,6 +93,7 @@
         </form>
         {% endif %}
     </details>
+    <button type="button" class="oldman-btn" onclick="this.closest('article').classList.toggle('oldman')">Old-Man-Vision</button>
 </article>
 {% else %}
 <p><em>No posts yet</em></p>
